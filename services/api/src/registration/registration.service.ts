@@ -35,6 +35,11 @@ export class RegistrationService {
       });
     } catch (error) {
       // Undo the Entra user so the two stores do not drift apart.
+      this.logger.warn(
+        `Profile insert failed for identity ${identityId}; running compensating delete: ${
+          error instanceof Error ? error.message : 'unknown error'
+        }`,
+      );
       await this.identity.deleteUser(identityId).catch((cleanupError: unknown) => {
         this.logger.error(
           `Orphaned identity ${identityId}: compensating delete failed`,
