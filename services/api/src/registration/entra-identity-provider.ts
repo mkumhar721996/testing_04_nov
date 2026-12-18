@@ -47,7 +47,7 @@ export class EntraIdentityProvider implements IdentityProvider {
     displayName: string;
   }): Promise<{ identityId: string }> {
     const accessToken = await this.token();
-    const local = input.email.toLowerCase().replace('@', '_');
+    const local = input.email.toLowerCase().replace(/[^a-z0-9_.-]/g, '_');
     const res = await this.http(`${GRAPH}/users`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },

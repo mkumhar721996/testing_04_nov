@@ -9,7 +9,8 @@ import { PgUserProfilesRepository, USER_PROFILES_REPOSITORY } from './user-profi
   controllers: [RegistrationController],
   providers: [
     RegistrationService,
-    RegistrationThrottle,
+    // Factory: the constructor's clock parameter is a test seam Nest cannot resolve by type.
+    { provide: RegistrationThrottle, useFactory: () => new RegistrationThrottle() },
     { provide: IDENTITY_PROVIDER, useFactory: () => createIdentityProvider() },
     { provide: USER_PROFILES_REPOSITORY, useClass: PgUserProfilesRepository },
   ],

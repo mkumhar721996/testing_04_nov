@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { IDENTITY_PROVIDER, IdentityProvider } from './identity-provider';
 import { EmailInUseError } from './registration.errors';
 import type { RegistrationInput } from './registration.validation';
@@ -6,6 +6,8 @@ import { USER_PROFILES_REPOSITORY, UserProfilesRepository } from './user-profile
 
 @Injectable()
 export class RegistrationService {
+  private readonly logger = new Logger(RegistrationService.name);
+
   constructor(
     @Inject(IDENTITY_PROVIDER) private readonly identity: IdentityProvider,
     @Inject(USER_PROFILES_REPOSITORY) private readonly profiles: UserProfilesRepository,
@@ -33,7 +35,12 @@ export class RegistrationService {
       });
     } catch (error) {
       // Undo the Entra user so the two stores do not drift apart.
-      await this.identity.deleteUser(identityId).catch(() => undefined);
+      await this.identity.deleteUser(identityId).catch((cleanupError: unknown) => {
+        this.logger.error(
+          `Orphaned identity ${identityId}: compensating delete failed`,
+          cleanupError instanceof Error ? cleanupError.stack : undefined,
+        );
+      });
       throw error;
     }
   }
