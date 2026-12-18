@@ -6,10 +6,14 @@ import { SessionProvider, useSession } from './features/auth/SessionProvider';
 import { SignInPage } from './features/auth/SignInPage';
 import { navForRole } from './features/auth/nav';
 import { Dashboard } from './features/dashboard/Dashboard';
+import { DefectList } from './features/defect/DefectList';
 import { DefectPage } from './features/defect/DefectPage';
 
 // No router is installed: a defect opens at /items/:id, read from the path.
 const defectIdFromPath = (path: string) => /^\/items\/([^/]+)\/?$/.exec(path)?.[1] ?? null;
+
+// The defects list is at /items.
+const isDefectListPath = (path: string) => /^\/items\/?$/.test(path);
 
 // Component management is reached at /settings/components (no nav entry: nav is role-driven).
 const isComponentSettingsPath = (path: string) => /^\/settings\/components\/?$/.test(path);
@@ -79,6 +83,7 @@ function Shell({ session }: { session: Session }) {
 
   let content;
   if (isComponentSettingsPath(window.location.pathname)) content = <ComponentSettings />;
+  else if (isDefectListPath(window.location.pathname)) content = <DefectList />;
   else if (id) content = <DefectPage id={decodeURIComponent(id)} />;
   else if (section === 'cart') content = <Placeholder title="Cart" />;
   else if (section === 'orders') content = <Placeholder title="Orders" />;

@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: Core API - defect list
+  version: 1.0.0
+paths:
+  /defects:
+    get:
+      summary: Search and filter defects; filters are ANDed
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Case-insensitive substring of title or description }
+        - { name: status, in: query, schema: { type: string, enum: [New, Triaged, In progress, Resolved, Verified, Closed, Rejected] } }
+        - { name: componentId, in: query, schema: { type: string, format: uuid } }
+        - { name: ownerId, in: query, schema: { type: string } }
+        - { name: severity, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Matching defects, whole-list counts and the filter option lists
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [defects, counts, facets]
+                properties:
+                  defects:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, key, title, description, status, componentRetired]
+                      properties:
+                        id: { type: string }
+                        key: { type: string }
+                        title: { type: string }
+                        description: { type: string }
+                        status: { type: string }
+                        severity: { type: string, nullable: true }
+                        componentId: { type: string, nullable: true }
+                        componentName: { type: string, nullable: true }
+                        componentRetired: { type: boolean }
+                        ownerId: { type: string, nullable: true }
+                        ownerName: { type: string, nullable: true }
+                  counts:
+                    type: object
+                    properties:
+                      total: { type: integer }
+                      byStatus: { type: object, additionalProperties: { type: integer } }
+                  facets:
+                    type: object
+                    properties:
+                      components:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string }
+                            name: { type: string }
+                            retired: { type: boolean }
+                      owners:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id: { type: string }
+                            name: { type: string }
+                      severities: { type: array, items: { type: string } }
+        '400': { description: Unknown status or a non-text parameter }
+        '401': { description: Not signed in }

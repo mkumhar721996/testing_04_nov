@@ -90,3 +90,44 @@ export async function postMove(
     return { kind: 'error' };
   }
 }
+
+export interface DefectListItem {
+  id: string;
+  key: string;
+  title: string;
+  description: string;
+  status: Status;
+  severity: string | null;
+  componentId: string | null;
+  componentName: string | null;
+  componentRetired: boolean;
+  ownerId: string | null;
+  ownerName: string | null;
+}
+
+export interface DefectListResult {
+  defects: DefectListItem[];
+  counts: { total: number; byStatus: Record<Status, number> };
+  facets: {
+    components: { id: string; name: string; retired: boolean }[];
+    owners: { id: string; name: string }[];
+    severities: string[];
+  };
+}
+
+export interface DefectListQuery {
+  q: string;
+  status: string;
+  componentId: string;
+  ownerId: string;
+  severity: string;
+}
+
+export async function listDefects(query: DefectListQuery): Promise<DefectListResult> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (value) params.set(key, value);
+  const qs = params.toString();
+  const res = await apiFetch(url(`/defects${qs ? `?${qs}` : ''}`));
+  if (!res.ok) throw new Error('failed');
+  return res.json();
+}
