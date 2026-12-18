@@ -1,0 +1,31 @@
+/* Classes the design system does not define, built on its tokens (copied from the approved prototype). */
+.head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--space-2); }
+.count-tile { padding: var(--space-2) var(--space-3); display: flex; flex-direction: column; }
+.count-tile .num { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); line-height: var(--line-height-base); }
+.count-tile.total { border-color: var(--color-primary); border-width: var(--border-width-strong); }
+.filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
+.filter-bar .field { flex: 1 1 150px; min-width: 0; }
+.filter-bar .field.search { flex: 2 1 220px; }
+.filter-bar .btn { flex: 0 0 auto; }
+.result-note { min-height: var(--control-height-sm); display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.list-wrap { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+table.defects { width: 100%; border-collapse: collapse; }
+table.defects th { text-align: left; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-fg-muted); background: var(--color-bg-subtle); padding: var(--space-2) var(--space-3); border-bottom: var(--border-width) solid var(--color-border); }
+table.defects td { padding: var(--space-2) var(--space-3); border-bottom: var(--border-width) solid var(--color-border); vertical-align: top; overflow-wrap: anywhere; }
+table.defects tbody tr:last-child td { border-bottom: 0; }
+table.defects tbody tr { cursor: pointer; }
+table.defects tbody tr:hover { background: var(--color-bg-subtle); }
+.defect-link { color: var(--color-primary); font-weight: var(--font-weight-medium); display: inline-block; line-height: var(--line-height-base); padding-block: var(--space-1); }
+.snippet { display: block; color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+.defect-id { font-family: var(--font-family-mono); font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+.skel-row { display: flex; gap: var(--space-3); padding: var(--space-3); border-bottom: var(--border-width) solid var(--color-border); }
+.skel-row .skeleton { height: var(--skeleton-height); }
+.state-pad { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+@media (max-width: 767px) {
+  table.defects thead { display: none; }
+  table.defects, table.defects tbody, table.defects tr, table.defects td { display: block; width: 100%; }
+  table.defects td { border-bottom: 0; padding-block: var(--space-1); }
+  table.defects tr { padding: var(--space-2) 0; border-bottom: var(--border-width) solid var(--color-border); }
+  table.defects td[data-label]::before { content: attr(data-label) ": "; color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+}

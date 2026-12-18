@@ -144,6 +144,27 @@ describe('App', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Your session expired. Sign in again to continue.');
   });
 
+  it('opens the defects list at /items (AC16)', async () => {
+    window.history.pushState({}, '', '/items');
+    sessionStorage.setItem('session', JSON.stringify(sessions.buyer));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              defects: [],
+              counts: { total: 0, byStatus: {} },
+              facets: { components: [], owners: [], severities: [] },
+            }),
+          ),
+        ),
+      ),
+    );
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: 'Defects' })).toBeInTheDocument();
+  });
+
   it('opens a defect at /items/:id', async () => {
     window.history.pushState({}, '', '/items/d-1');
     sessionStorage.setItem('session', JSON.stringify(sessions.buyer));

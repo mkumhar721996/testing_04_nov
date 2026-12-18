@@ -3,11 +3,13 @@ import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.module';
 import {
   CommentRecord,
+  DefectListFilter,
+  DefectListResult,
   DefectRecord,
   DefectRepository,
   NewComment,
 } from './defect.repository';
-import { Status } from './workflow';
+import { STATUSES, Status } from './workflow';
 
 @Injectable()
 export class PgDefectRepository implements DefectRepository {
@@ -31,6 +33,80 @@ export class PgDefectRepository implements DefectRepository {
           rowVersion: r.row_version,
         }
       : null;
+  }
+
+  async list(filter: DefectListFilter): Promise<DefectListResult> {
+    const where: string[] = [];
+    const params: unknown[] = [];
+    const add = (sql: string, value: unknown) => {
+      params.push(value);
+      where.push(sql.replace('$n', `$${params.length}`));
+    };
+    if (filter.q) {
+      add(
+        '(d.title ILIKE $n OR d.description ILIKE $n)',
+        `%${filter.q.replace(/[\\%_]/g, '\\$&')}%`,
+      );
+    }
+    if (filter.status) add('d.status = $n', filter.status);
+    if (filter.componentId) {
+      if (!UUID.test(filter.componentId)) return this.emptyList();
+      add('d.component_id = $n', filter.componentId);
+    }
+    if (filter.ownerId) add('d.owner_id = $n', filter.ownerId);
+    if (filter.severity) add('d.severity = $n', filter.severity);
+
+    const [rows, counts, components, owners, severities] = await Promise.all([
+      this.pool.query(
+        `SELECT d.id, d.key, d.title, d.description, d.status, d.severity, d.component_id,
+                c.name AS component_name, (c.status = 'retired') AS component_retired,
+                d.owner_id, d.owner_name
+           FROM defects d LEFT JOIN components c ON c.id = d.component_id
+           ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
+          ORDER BY d.created_at DESC, d.id`,
+        params,
+      ),
+      this.pool.query('SELECT status, count(*)::int AS n FROM defects GROUP BY status'),
+      this.pool.query("SELECT id, name, (status = 'retired') AS retired FROM components ORDER BY lower(name), id"),
+      this.pool.query(
+        'SELECT DISTINCT owner_id AS id, coalesce(owner_name, owner_id) AS name FROM defects WHERE owner_id IS NOT NULL ORDER BY name, id',
+      ),
+      this.pool.query(
+        'SELECT DISTINCT severity FROM defects WHERE severity IS NOT NULL ORDER BY severity',
+      ),
+    ]);
+
+    const byStatus = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<Status, number>;
+    let total = 0;
+    for (const r of counts.rows) {
+      byStatus[r.status as Status] = r.n;
+      total += r.n;
+    }
+    return {
+      defects: rows.rows.map((r) => ({
+        id: r.id,
+        key: r.key,
+        title: r.title,
+        description: r.description,
+        status: r.status,
+        severity: r.severity,
+        componentId: r.component_id,
+        componentName: r.component_name,
+        componentRetired: r.component_retired === true,
+        ownerId: r.owner_id,
+        ownerName: r.owner_name,
+      })),
+      counts: { total, byStatus },
+      facets: {
+        components: components.rows.map((r) => ({ id: r.id, name: r.name, retired: r.retired })),
+        owners: owners.rows.map((r) => ({ id: r.id, name: r.name })),
+        severities: severities.rows.map((r) => r.severity),
+      },
+    };
+  }
+
+  private async emptyList(): Promise<DefectListResult> {
+    return { ...(await this.list({})), defects: [] };
   }
 
   async listComments(defectId: string): Promise<CommentRecord[]> {
