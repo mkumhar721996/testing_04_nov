@@ -1,0 +1,3 @@
+/* Classes the design system does not define, built on its tokens. */
+.content-blocks { list-style: none; margin: 0; padding: 0; }
+.unmapped-block { padding: var(--space-3); border: 1px dashed var(--color-border); color: var(--color-warning); background: var(--color-warning-bg); }
