@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { login } from '../../api/auth';
+import { landAfterSignIn, navigate } from './navigate';
 import { useSession } from './SessionProvider';
 
 type Failure = 'invalid' | 'error' | null;
@@ -23,8 +24,10 @@ export function SignInPage() {
     setBusy(true);
     const result = await login(email.trim(), password);
     setBusy(false);
-    if (result.kind === 'ok') signIn(result.session);
-    else setFailure(result.kind);
+    if (result.kind === 'ok') {
+      landAfterSignIn();
+      signIn(result.session);
+    } else setFailure(result.kind);
   };
 
   return (
@@ -53,6 +56,11 @@ export function SignInPage() {
           {!busy && !failure && notice === 'signed-out' && (
             <div className="alert alert-success" role="status">
               You signed out.
+            </div>
+          )}
+          {!busy && !failure && notice === 'registered' && (
+            <div className="alert alert-success" role="status">
+              Your account has been created. Log in to continue.
             </div>
           )}
         </div>
@@ -99,6 +107,16 @@ export function SignInPage() {
             Sign in
           </button>
         </form>
+        <a
+          className="btn btn-secondary btn-block"
+          href="/register"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate('/register');
+          }}
+        >
+          Register
+        </a>
       </div>
     </div>
   );

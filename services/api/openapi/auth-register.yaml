@@ -1,0 +1,64 @@
+openapi: 3.0.3
+info:
+  title: Core API - account registration
+  version: 1.0.0
+paths:
+  /auth/register:
+    post:
+      summary: Register a new account (public, no sign-in needed)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [firstName, lastName, email, emailConfirmation, password, dateOfBirth, gender, termsAccepted]
+              properties:
+                firstName: { type: string }
+                lastName: { type: string }
+                email: { type: string }
+                emailConfirmation: { type: string }
+                password: { type: string, description: Passed to Entra ID; never stored by the Core API }
+                dateOfBirth: { type: string, format: date }
+                gender: { type: string, enum: [female, male] }
+                termsAccepted: { type: boolean }
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+        '409':
+          description: The email address is already in use
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FieldErrors' }
+        '422':
+          description: A field is missing or invalid
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FieldErrors' }
+        '429':
+          description: More than 10 attempts from one IP in 10 minutes
+        '503':
+          description: The identity provider is unavailable
+components:
+  schemas:
+    FieldErrors:
+      type: object
+      properties:
+        errors:
+          type: object
+          description: Message per field
+          properties:
+            firstName: { type: string }
+            lastName: { type: string }
+            email: { type: string }
+            emailConfirmation: { type: string }
+            password: { type: string }
+            dateOfBirth: { type: string }
+            gender: { type: string }
+            terms: { type: string }

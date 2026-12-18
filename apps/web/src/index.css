@@ -5,4 +5,5 @@
 @import '../../../design-system/prototype-utils.css';
 @import './styles/defect.css';
 @import './styles/auth.css';
+@import './styles/register.css';
 @import './styles/components-settings.css';

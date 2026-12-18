@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { SessionProvider } from './SessionProvider';
+import { SessionProvider, useSession } from './SessionProvider';
 import { SignInPage } from './SignInPage';
 
 const mount = () =>
@@ -75,5 +75,29 @@ describe('SignInPage', () => {
     mount();
     submit('buyer@poc.example', 'test-password');
     expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't sign you in");
+  });
+
+  it('offers a Register link that opens /register (AC6)', () => {
+    mount();
+    fireEvent.click(screen.getByRole('link', { name: 'Register' }));
+    expect(window.location.pathname).toBe('/register');
+    window.history.pushState({}, '', '/');
+  });
+
+  it('says the account was created after registration (AC13)', () => {
+    function Announce() {
+      const { announceRegistered } = useSession();
+      return <button onClick={announceRegistered}>announce</button>;
+    }
+    render(
+      <SessionProvider>
+        <Announce />
+        <SignInPage />
+      </SessionProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'announce' }));
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Your account has been created. Log in to continue.',
+    );
   });
 });

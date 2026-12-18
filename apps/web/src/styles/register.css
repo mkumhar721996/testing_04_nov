@@ -1,0 +1,23 @@
+/* Register screen layout the design system does not define, built on its tokens. */
+.reg-page { min-height: 100vh; background: var(--color-bg); color: var(--color-fg); }
+.reg-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); background: var(--color-bg-subtle); border-bottom: var(--border-width) solid var(--color-border); }
+.reg-logo { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); }
+.reg-main { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); max-width: var(--content-max-width); margin: 0 auto; padding: var(--space-5) var(--space-3); box-sizing: border-box; }
+.reg-intro { flex: 1 1 320px; min-width: 0; }
+.reg-intro h2 { margin: 0; font-size: var(--font-size-xl); line-height: 1.25; }
+.reg-image { aspect-ratio: 16 / 10; display: grid; place-items: center; background: var(--color-bg-subtle); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); color: var(--color-fg-muted); }
+.reg-image svg { width: 80%; height: auto; }
+.reg-panel { flex: 1 1 340px; min-width: 0; max-width: var(--modal-width); }
+.reg-panel h1 { margin: 0; font-size: var(--font-size-xl); }
+.reg-panel p { margin: 0; }
+.reg-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.reg-row > * { flex: 1 1 140px; min-width: 0; }
+.reg-dob { display: grid; grid-template-columns: 1fr 1.6fr 1.2fr; gap: var(--space-2); }
+.reg-choice { display: flex; align-items: center; gap: var(--space-2); min-height: var(--touch-target-min); }
+.reg-choices { display: flex; flex-wrap: wrap; column-gap: var(--space-4); }
+.reg-terms { display: flex; align-items: flex-start; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+.reg-terms input { margin-top: var(--space-1); flex: none; }
+.reg-link { display: inline-flex; align-items: center; min-height: var(--touch-target-min); color: var(--color-primary); font-weight: var(--font-weight-medium); }
+.reg-btn { width: 100%; }
+.reg-btn .spinner { width: var(--icon-size); height: var(--icon-size); }
+.reg-page :focus-visible { outline: var(--border-width-strong) solid var(--color-focus); outline-offset: var(--focus-ring-offset); }
