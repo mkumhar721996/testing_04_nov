@@ -6,10 +6,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DEFECT_REPOSITORY } from './defect.repository';
 import { DefectsController } from './defects.controller';
 import { InMemoryDefectRepository } from './in-memory-defect.repository';
+import { DefectListService } from './defect-list.service';
 import { StatusMoveService } from './status-move.service';
 
 // vitest's transform does not emit decorator metadata, so declare the constructor injection.
-Reflect.defineMetadata('design:paramtypes', [StatusMoveService], DefectsController);
+Reflect.defineMetadata('design:paramtypes', [StatusMoveService, DefectListService], DefectsController);
 
 describe('DefectsController comments', () => {
   let app: INestApplication;
@@ -20,7 +21,7 @@ describe('DefectsController comments', () => {
     id = repo.seed({ status: 'Triaged', ownerId: null, ownerName: null }).id;
     const mod = await Test.createTestingModule({
       controllers: [DefectsController],
-      providers: [StatusMoveService, { provide: DEFECT_REPOSITORY, useValue: repo }],
+      providers: [StatusMoveService, DefectListService, { provide: DEFECT_REPOSITORY, useValue: repo }],
     }).compile();
     app = mod.createNestApplication();
     await app.init();
@@ -38,6 +39,21 @@ describe('DefectsController comments', () => {
       .send({ text: 'Retest on Chrome 120' });
     expect(res.status).toBe(201);
     expect(res.body.comments.map((c: { body: string }) => c.body)).toEqual(['Retest on Chrome 120']);
+  });
+
+  it('lists defects for a signed-in actor and still resolves /defects/:id', async () => {
+    process.env.AUTH_DEV_ACTOR = 'true';
+    const res = await request(app.getHttpServer()).get('/defects?q=sample');
+    expect(res.status).toBe(200);
+    expect(res.body.defects).toHaveLength(1);
+    expect(res.body.counts.total).toBe(1);
+    expect((await request(app.getHttpServer()).get(`/defects/${id}`)).status).toBe(200);
+  });
+
+  it('answers 401 for the list without an actor and 400 for an unknown status', async () => {
+    expect((await request(app.getHttpServer()).get('/defects')).status).toBe(401);
+    process.env.AUTH_DEV_ACTOR = 'true';
+    expect((await request(app.getHttpServer()).get('/defects?status=Bogus')).status).toBe(400);
   });
 
   it('answers 401 when nobody is signed in', async () => {

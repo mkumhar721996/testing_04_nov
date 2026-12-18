@@ -171,6 +171,20 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Login button unresponsive' })).toBeInTheDocument();
   });
 
+  it('opens the Defects list at /items', async () => {
+    window.history.pushState({}, '', '/items');
+    sessionStorage.setItem('session', JSON.stringify(sessions.buyer));
+    const empty = {
+      defects: [],
+      counts: { total: 0, byStatus: {} },
+      facets: { components: [], owners: [], severities: [] },
+    };
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(empty)))));
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Defects' })).toBeInTheDocument();
+    expect(await screen.findByText('Showing 0 of 0 defects')).toBeInTheDocument();
+  });
+
   it('opens component settings at /settings/components', async () => {
     window.history.pushState({}, '', '/settings/components');
     sessionStorage.setItem('session', JSON.stringify(sessions.buyer));

@@ -6,16 +6,26 @@ import {
   HttpCode,
   Param,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { ActorGuard, CurrentActor } from './current-actor';
+import { DefectListService } from './defect-list.service';
 import { ActorIdentity, StatusMoveService } from './status-move.service';
 import { STATUSES, Status } from './workflow';
 
 @Controller('defects')
 @UseGuards(ActorGuard)
 export class DefectsController {
-  constructor(private readonly moves: StatusMoveService) {}
+  constructor(
+    private readonly moves: StatusMoveService,
+    private readonly lists: DefectListService,
+  ) {}
+
+  @Get()
+  list(@Query() query: Record<string, unknown>) {
+    return this.lists.list(query);
+  }
 
   @Get(':id')
   view(@Param('id') id: string, @CurrentActor() actor: ActorIdentity) {

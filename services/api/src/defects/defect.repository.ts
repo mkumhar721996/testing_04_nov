@@ -26,7 +26,41 @@ export interface NewComment {
   body: string;
 }
 
+export interface DefectListFilter {
+  q?: string;
+  status?: Status;
+  componentId?: string;
+  ownerId?: string;
+  severity?: string;
+}
+
+export interface DefectListItem {
+  id: string;
+  key: string;
+  title: string;
+  description: string;
+  status: Status;
+  severity: string | null;
+  componentId: string | null;
+  componentName: string | null;
+  componentRetired: boolean;
+  ownerId: string | null;
+  ownerName: string | null;
+}
+
+export interface DefectListResult {
+  defects: DefectListItem[];
+  /** Whole-list counts: they ignore the search and filters. */
+  counts: { total: number; byStatus: Record<Status, number> };
+  facets: {
+    components: { id: string; name: string; retired: boolean }[];
+    owners: { id: string; name: string }[];
+    severities: string[];
+  };
+}
+
 export interface DefectRepository {
+  list(filter: DefectListFilter): Promise<DefectListResult>;
   findById(id: string): Promise<DefectRecord | null>;
   listComments(defectId: string): Promise<CommentRecord[]>;
   /** Plain insert of a standalone comment; null when the defect does not exist. */
