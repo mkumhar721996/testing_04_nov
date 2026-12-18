@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { isRole, type Session } from '../../api/auth';
 import { setAuthHooks } from '../../api/http';
 
-type Notice = 'expired' | 'signed-out' | null;
+type Notice = 'expired' | 'signed-out' | 'registered' | null;
 
 interface SessionContextValue {
   session: Session | null;
@@ -10,6 +10,7 @@ interface SessionContextValue {
   signIn(session: Session): void;
   signOut(): void;
   expire(): void;
+  announceRegistered(): void;
 }
 
 const STORAGE_KEY = 'session';
@@ -48,6 +49,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
   const signOut = useCallback(() => end('signed-out'), [end]);
   const expire = useCallback(() => end('expired'), [end]);
+  const announceRegistered = useCallback(() => setNotice('registered'), []);
 
   // Registered during render so children's first requests already carry the token.
   setAuthHooks({
@@ -70,8 +72,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [session, expire]);
 
   const value = useMemo(
-    () => ({ session, notice, signIn, signOut, expire }),
-    [session, notice, signIn, signOut, expire],
+    () => ({ session, notice, signIn, signOut, expire, announceRegistered }),
+    [session, notice, signIn, signOut, expire, announceRegistered],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

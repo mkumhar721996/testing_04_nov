@@ -171,6 +171,47 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Login button unresponsive' })).toBeInTheDocument();
   });
 
+  it('opens the Register screen from the sign-in page (AC6)', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Register' }));
+    expect(await screen.findByRole('heading', { name: 'Sign up' })).toBeInTheDocument();
+  });
+
+  it('sends a signed-out visitor to sign-in from Create a Page, then to the page (AC7, AC8)', async () => {
+    window.history.pushState({}, '', '/register');
+    stubLogin('buyer');
+    render(<App />);
+    fireEvent.click(screen.getByRole('link', { name: 'Create a Page' }));
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'buyer@poc.example' } });
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'test-password' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('heading', { name: /Create a Page/ })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/pages/new');
+  });
+
+  it('shows the sign-in page with a notice after a valid registration (AC13)', async () => {
+    window.history.pushState({}, '', '/register');
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('{"id":"p-1"}', { status: 201 }))));
+    render(<App />);
+    const type = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    type('First name', 'Maya');
+    type('Last name', 'Okafor');
+    type('Email', 'maya@company.com');
+    type('Re-enter email', 'maya@company.com');
+    type('New password', 'Password1');
+    type('Day', '7');
+    type('Month', '5');
+    type('Year', '1990');
+    fireEvent.click(screen.getByLabelText('Female'));
+    fireEvent.click(screen.getByLabelText(/I agree to the/));
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Your account has been created. Log in to continue.');
+    expect(window.location.pathname).toBe('/');
+  });
+
   it('opens component settings at /settings/components', async () => {
     window.history.pushState({}, '', '/settings/components');
     sessionStorage.setItem('session', JSON.stringify(sessions.buyer));

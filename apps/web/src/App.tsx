@@ -5,6 +5,8 @@ import { ComponentSettings } from './components-settings/ComponentSettings';
 import { SessionProvider, useSession } from './features/auth/SessionProvider';
 import { SignInPage } from './features/auth/SignInPage';
 import { navForRole } from './features/auth/nav';
+import { usePath } from './features/auth/navigate';
+import { RegisterPage } from './features/register/RegisterPage';
 import { Dashboard } from './features/dashboard/Dashboard';
 import { DefectPage } from './features/defect/DefectPage';
 
@@ -79,6 +81,7 @@ function Shell({ session }: { session: Session }) {
 
   let content;
   if (isComponentSettingsPath(window.location.pathname)) content = <ComponentSettings />;
+  else if (window.location.pathname === '/pages/new') content = <Placeholder title="Create a Page" />;
   else if (id) content = <DefectPage id={decodeURIComponent(id)} />;
   else if (section === 'cart') content = <Placeholder title="Cart" />;
   else if (section === 'orders') content = <Placeholder title="Orders" />;
@@ -102,7 +105,9 @@ function Shell({ session }: { session: Session }) {
 
 function Routes() {
   const { session } = useSession();
-  return session ? <Shell session={session} /> : <SignInPage />;
+  const path = usePath();
+  if (session) return <Shell session={session} />;
+  return path === '/register' ? <RegisterPage /> : <SignInPage />;
 }
 
 export default function App() {
